@@ -21,25 +21,28 @@ pipeline {
         }
         stage('Pruebas Paralelas') {
             parallel {
-    stage('API Tests') {
-        steps {
-            dir('PetShopAuto') {
-                bat 'npx playwright test --project=apiProject --reporter=blob'
+                stage('API Tests') {
+                    steps {
+                        dir('PetShopAuto') {
+                            bat 'npx --no-install playwright test --project=apiProject --reporter=blob'
+                        }
+                    }
+                }
+                stage('UI Tests') {
+                    steps {
+                        dir('PetShopAuto') {
+                            bat 'npx --no-install playwright test --project=chromeProject --reporter=blob'
+                        }
+                    }
+                }
             }
-        }
-    }
-    stage('UI Tests') {
-        steps {
-            dir('PetShopAuto') {
-                bat 'npx playwright test --project=chromeProject --reporter=blob'
-            }
-        }
-    }
-}
         }
     }
     post {
         always {
+            dir('PetShopAuto') {
+                bat 'npx --no-install playwright merge-reports --reporter=html ./blob-report'
+            }
             publishHTML(target: [
                 allowMissing: true,
                 alwaysLinkToLastBuild: true,
