@@ -14,8 +14,8 @@ pipeline {
             steps {
                 dir('PetShopAuto') {
                     bat 'git clone https://github.com/jirateamadj/PetShopAuto.git .'
-                    bat 'npx playwright install chromium'
                     bat 'npm install'
+                    bat 'npx --no-install playwright install chromium'
                 }
             }
         }
