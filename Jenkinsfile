@@ -14,27 +14,28 @@ pipeline {
             steps {
                 dir('PetShopAuto') {
                     bat 'git clone https://github.com/jirateamadj/PetShopAuto.git .'
+                    bat 'npx playwright install chromium'
                     bat 'npm install'
                 }
             }
         }
         stage('Pruebas Paralelas') {
             parallel {
-                stage('API Tests') {
-                    steps {
-                        dir('PetShopAuto') {
-                            bat 'npx playwright test --project=apiProject'
-                        }
-                    }
-                }
-                stage('UI Tests') {
-                    steps {
-                        dir('PetShopAuto') {
-                            bat 'npx playwright test --project=chromeProject'
-                        }
-                    }
-                }
+    stage('API Tests') {
+        steps {
+            dir('PetShopAuto') {
+                bat 'npx playwright test --project=apiProject --reporter=blob'
             }
+        }
+    }
+    stage('UI Tests') {
+        steps {
+            dir('PetShopAuto') {
+                bat 'npx playwright test --project=chromeProject --reporter=blob'
+            }
+        }
+    }
+}
         }
     }
     post {
