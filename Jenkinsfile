@@ -27,14 +27,20 @@ pipeline {
                 stage('API Tests') {
                     steps {
                         dir('PetShopAuto') {
-                            bat 'set PLAYWRIGHT_BLOB_OUTPUT_FILE=blob-report/report-api.zip && npx --no-install playwright test --project=apiProject --reporter=blob'
+                            bat '''
+                                set PLAYWRIGHT_BLOB_OUTPUT_FILE=blob-report/report-api.zip
+                                npx --no-install playwright test --project=apiProject --reporter=blob
+                            '''
                         }
                     }
                 }
                 stage('UI Tests') {
                     steps {
                         dir('PetShopAuto') {
-                            bat 'set PLAYWRIGHT_BLOB_OUTPUT_FILE=blob-report/report-ui.zip && npx --no-install playwright test --project=chromeProject --reporter=blob'
+                            bat '''
+                                set PLAYWRIGHT_BLOB_OUTPUT_FILE=blob-report/report-ui.zip
+                                npx --no-install playwright test --project=chromeProject --reporter=blob
+                            '''
                         }
                     }
                 }
