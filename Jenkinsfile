@@ -1,9 +1,12 @@
 pipeline {
     agent { label 'windows-agent' }
+    options {
+        skipDefaultCheckout(true)
+    }
     stages {
         stage('Clean & SUT') {
             steps {
-                cleanWs()
+                cleanWs(disableDeferredWipeout: true, deleteDirs: true)
                 dir('C:\\D\\Projects\\SES\\Python\\PetShop') {
                     bat 'start /B .venv\\Scripts\\python -m uvicorn app.main:app --port 8000'
                     bat 'ping 127.0.0.1 -n 6 > nul'
@@ -40,24 +43,30 @@ pipeline {
     }
     post {
         always {
-            dir('PetShopAuto') {
-                bat '''
-                    if not exist all-blobs mkdir all-blobs
-                    if exist blob-api\\*.zip copy /Y blob-api\\*.zip all-blobs\\
-                    if exist blob-ui\\*.zip copy /Y blob-ui\\*.zip all-blobs\\
-                    if exist blob-report\\*.zip copy /Y blob-report\\*.zip all-blobs\\
-                    npx --no-install playwright merge-reports --reporter=html ./all-blobs
-                '''
+            node('windows-agent') {
+                script {
+                    if (fileExists('PetShopAuto')) {
+                        dir('PetShopAuto') {
+                            bat '''
+                                if not exist all-blobs mkdir all-blobs
+                                if exist blob-api\\*.zip copy /Y blob-api\\*.zip all-blobs\\
+                                if exist blob-ui\\*.zip copy /Y blob-ui\\*.zip all-blobs\\
+                                if exist blob-report\\*.zip copy /Y blob-report\\*.zip all-blobs\\
+                                npx --no-install playwright merge-reports --reporter=html ./all-blobs
+                            '''
+                        }
+                        publishHTML(target: [
+                            allowMissing: true,
+                            alwaysLinkToLastBuild: true,
+                            keepAll: true,
+                            reportDir: 'PetShopAuto/playwright-report',
+                            reportFiles: 'index.html',
+                            reportName: 'Playwright Report'
+                        ])
+                    }
+                }
+                bat 'for /f "tokens=5" %%a in (\'netstat -a -n -o ^| findstr :8000 ^| findstr LISTENING\') do taskkill /F /PID %%a'
             }
-            publishHTML(target: [
-                allowMissing: true,
-                alwaysLinkToLastBuild: true,
-                keepAll: true,
-                reportDir: 'PetShopAuto/playwright-report',
-                reportFiles: 'index.html',
-                reportName: 'Playwright Report'
-            ])
-            bat 'for /f "tokens=5" %%a in (\'netstat -a -n -o ^| findstr :8000 ^| findstr LISTENING\') do taskkill /F /PID %%a'
         }
     }
 }
