@@ -27,14 +27,14 @@ pipeline {
                 stage('API Tests') {
                     steps {
                         dir('PetShopAuto') {
-                            bat 'set PLAYWRIGHT_BLOB_OUTPUT_DIR=blob-api && npx --no-install playwright test --project=apiProject --reporter=blob'
+                            bat 'npx --no-install playwright test --project=apiProject --reporter=blob'
                         }
                     }
                 }
                 stage('UI Tests') {
                     steps {
                         dir('PetShopAuto') {
-                            bat 'set PLAYWRIGHT_BLOB_OUTPUT_DIR=blob-ui && npx --no-install playwright test --project=chromeProject --reporter=blob'
+                            bat 'npx --no-install playwright test --project=chromeProject --reporter=blob'
                         }
                     }
                 }
@@ -47,11 +47,11 @@ pipeline {
                 if (fileExists('PetShopAuto')) {
                     dir('PetShopAuto') {
                         bat '''
-                            if not exist all-blobs mkdir all-blobs
-                            if exist blob-api\\*.zip copy /Y blob-api\\*.zip all-blobs\\
-                            if exist blob-ui\\*.zip copy /Y blob-ui\\*.zip all-blobs\\
-                            if exist blob-report\\*.zip copy /Y blob-report\\*.zip all-blobs\\
-                            npx --no-install playwright merge-reports --reporter=html ./all-blobs
+                            if exist blob-report (
+                                npx --no-install playwright merge-reports --reporter=html ./blob-report
+                            ) else (
+                                echo No blob-report directory found
+                            )
                         '''
                     }
                     publishHTML(target: [
